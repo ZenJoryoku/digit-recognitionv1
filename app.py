@@ -229,7 +229,6 @@ with tab_predict:
                         width=280,
                         drawing_mode="freedraw",
                         key="digit_canvas",
-                        return_image_data=True,
                     )
                     st.caption("Draw a single digit, thick and centered. Use the canvas toolbar to undo or clear.")
             with c_right:
