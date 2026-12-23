@@ -138,17 +138,14 @@ def render_prediction_panel(model, x_flat, img_28):
             confidence = float(probs[pred_digit]) * 100.0
             color = confidence_color(confidence)
 
-            top_col, badge_col = st.columns([1, 1])
-            with top_col:
-                st.markdown('<p class="digit-caption">Predicted digit</p>', unsafe_allow_html=True)
-                st.markdown(f'<p class="digit-hero">{pred_digit}</p>', unsafe_allow_html=True)
-            with badge_col:
-                st.markdown(
-                    f'<div style="margin-top:1.8rem; display:inline-block; padding:0.35rem 0.9rem; '
-                    f'border-radius:999px; background:{color}22; border:1px solid {color}; color:{color}; '
-                    f'font-weight:600;">{confidence:.1f}% confidence</div>',
-                    unsafe_allow_html=True,
-                )
+            st.markdown('<p class="digit-caption">Predicted digit</p>', unsafe_allow_html=True)
+            st.markdown(f'<p class="digit-hero">{pred_digit}</p>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div style="margin-bottom:0.75rem; display:inline-block; padding:0.35rem 0.9rem; '
+                f'border-radius:999px; background:{color}22; border:1px solid {color}; color:{color}; '
+                f'font-weight:600;">{confidence:.1f}% confidence</div>',
+                unsafe_allow_html=True,
+            )
 
             # Runner-up guess, for context
             order = np.argsort(probs)[::-1]
@@ -255,8 +252,8 @@ with tab_predict:
 
 with tab_perf:
     st.subheader("Model Metrics & Comparison")
-    if os.path.exists("metrics.json"):
-        with open("metrics.json", "r", encoding="utf-8") as f:
+    if os.path.exists("assets/metrics.json"):
+        with open("assets/metrics.json", "r", encoding="utf-8") as f:
             metrics = json.load(f)
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Best Config", str(metrics.get("best_config", "N/A")))
@@ -265,12 +262,14 @@ with tab_perf:
         knn_k = metrics.get("knn_k", "?")
         m4.metric(f"KNN (k={knn_k}) Test Acc", f"{metrics.get('knn_accuracy', 0.0):.4f}")
     for csv_name, label in [("model_comparison.csv", "Model Comparison (Validation vs. Test)"), ("experiment_results.csv", "Hyperparameter Experiments (Validation)"), ("confused_pairs.csv", "Most Confused Digit Pairs"), ("classification_report.csv", "Per-Class Precision / Recall / F1")]:
+        csv_name = os.path.join("assets", csv_name)
         if os.path.exists(csv_name):
             st.markdown(f"**{label}**")
             st.dataframe(pd.read_csv(csv_name), use_container_width=True)
     st.subheader("Training & Evaluation Charts")
     shown_any = False
     for fname, caption in [("baseline_curves.png", "Baseline Training Curves"), ("best_curves.png", "Best Model Training Curves"), ("experiment_comparison.png", "Experiment Validation Curves"), ("confusion_matrix.png", "Test Confusion Matrix"), ("per_class_metrics.png", "Per-Digit Precision / Recall / F1")]:
+        fname = os.path.join("assets", fname)
         if os.path.exists(fname):
             st.image(fname, caption=caption, use_container_width=True)
             shown_any = True
@@ -281,6 +280,7 @@ with tab_examples:
     st.subheader("Sample Predictions & Error Analysis")
     shown_ex = False
     for fname, caption in [("correct_examples.png", "Correctly Classified Test Digits"), ("wrong_examples.png", "Misclassified Test Digits (Highest Confidence Errors)"), ("confidence_examples.png", "Softmax Probability Distributions on Test Samples")]:
+        fname = os.path.join("assets", fname)
         if os.path.exists(fname):
             st.image(fname, caption=caption, use_container_width=True)
             shown_ex = True
